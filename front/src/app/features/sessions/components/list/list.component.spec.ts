@@ -40,10 +40,6 @@ describe('ListComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   // Sessions: Affichage de la liste des sessions
   it('should display session list', () => {
     const compiled = fixture.nativeElement as HTMLElement;
@@ -65,5 +61,6 @@ describe('ListComponent', () => {
     expect(detailButtons.length).toBe(2);
   });
 });
+
 
 

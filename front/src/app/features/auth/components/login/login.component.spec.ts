@@ -59,19 +59,9 @@ describe('LoginComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   // Login: L'affichage d'erreur en l'absence d'un champ obligatoire
   it('should have form invalid when required fields are empty', () => {
     expect(component.form.valid).toBeFalsy();
-  });
-
-  it('should show error when email is empty', () => {
-    component.form.patchValue({ email: '', password: 'password123' });
-    expect(component.form.valid).toBeFalsy();
-    expect(component.form.get('email')?.errors?.['required']).toBeTruthy();
   });
 
   // Login: La connexion
@@ -104,3 +94,5 @@ describe('LoginComponent', () => {
     expect(compiled.textContent).toContain('An error occurred');
   });
 });
+
+

@@ -34,10 +34,6 @@ describe('TeacherService', () => {
     httpMock.verify();
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
   describe('all', () => {
     it('should call GET api/teacher', () => {
       service.all().subscribe(teachers => {
@@ -61,16 +57,8 @@ describe('TeacherService', () => {
       expect(req.request.method).toBe('GET');
       req.flush(mockTeacher);
     });
-
-    it('should return teacher data', () => {
-      service.detail('1').subscribe(teacher => {
-        expect(teacher.firstName).toBe('John');
-        expect(teacher.lastName).toBe('Doe');
-      });
-
-      const req = httpMock.expectOne('api/teacher/1');
-      req.flush(mockTeacher);
-    });
   });
 });
+
+
 

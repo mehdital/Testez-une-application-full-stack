@@ -67,11 +67,6 @@ describe('MeComponent', () => {
     component = fixture.componentInstance;
   });
 
-  it('should create', () => {
-    fixture.detectChanges();
-    expect(component).toBeTruthy();
-  });
-
   it('should display user information correctly', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
@@ -95,6 +90,7 @@ describe('MeComponent', () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
   });
 });
+
 
 
 

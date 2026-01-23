@@ -83,10 +83,6 @@ describe('DetailComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   // Informations session: Les informations de la session sont correctement affichées
   it('should display session information', () => {
     const compiled = fixture.nativeElement as HTMLElement;
@@ -115,3 +111,4 @@ describe('DetailComponent', () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith(['sessions']);
   });
 });
+

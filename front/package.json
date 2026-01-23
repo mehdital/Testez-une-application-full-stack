@@ -5,10 +5,12 @@
     "start": "ng serve",
     "test": "jest",
     "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage --coverageReporters=text-summary --coverageReporters=html",
     "lint": "ng lint",
     "e2e": "ng e2e",
     "e2e:ci": "ng run yoga:e2e-ci",
     "e2e:coverage": "npx nyc report --reporter=lcov --reporter=text-summary",
+    "e2e:run:coverage": "npm run e2e:ci && npm run e2e:coverage",
     "cypress:open": "cypress open",
     "cypress:run": "cypress run"
   },

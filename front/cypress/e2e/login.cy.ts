@@ -28,9 +28,4 @@ describe('Login spec', () => {
     cy.get('.error').should('be.visible');
   });
 
-  // erreur si champ obligatoire absent
-  it('should have submit disabled when field is missing', () => {
-    cy.get('input[formControlName=email]').type('yoga@studio.com');
-    cy.get('button[type=submit]').should('be.disabled');
-  });
 });

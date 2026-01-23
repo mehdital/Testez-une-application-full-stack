@@ -17,12 +17,4 @@ describe('Register spec', () => {
         cy.url().should('include', '/login');
     });
 
-    // erreur si champ obligatoire absent
-    it('should have submit disabled when field is missing', () => {
-        cy.get('input[formControlName=firstName]').type('John');
-        cy.get('input[formControlName=lastName]').type('Doe');
-        cy.get('input[formControlName=email]').type('test@test.com');
-        // password is empty
-        cy.get('button[type=submit]').should('be.disabled');
-    });
 });

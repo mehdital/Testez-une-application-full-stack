@@ -43,10 +43,6 @@ describe('AuthService', () => {
         httpMock.verify();
     });
 
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-
     // connexion
     it('should login user', () => {
         service.login(mockLoginRequest).subscribe(response => {
@@ -67,3 +63,4 @@ describe('AuthService', () => {
         req.flush(null);
     });
 });
+

@@ -1,110 +1,193 @@
-# Yoga App
+# Yoga App Studio
 
 Ce projet est une application full-stack de gestion de studio de Yoga, comprenant un backend Spring Boot et un frontend Angular.
 
 ## Prérequis
 
-Assurez-vous d'avoir les outils suivants installés sur votre machine :
+* **Docker** (recommandé pour la base de données)
+* **Java 11** (pour le backend)
+* **Node.js 16** (recommandé) ou version compatible (pour le frontend)
+* **Angular CLI** (installé via npm)
 
-* **Node.js** et **npm** (pour le frontend)
-* **Java** (JDK 1.8) et **Maven** (pour le backend)
-* **MySQL** (pour la base de données)
+## 1. Installation de la base de données
 
-## Installation de la Base de Données
+Nous utilisons **Docker** pour simplifier l'installation de la base de données MySQL.
 
-1. Assurez-vous que votre serveur MySQL est lancé.
-2. Créez une base de données nommée `test`. <!-- Vérifié dans application.properties -->
-3. Exécutez le script SQL fourni pour créer les tables et insérer les données initiales :
+1. A la racine du projet, exécutez :
+   ```bash
+   docker-compose up -d
+   ```
+   Cela lancera une base de données MySQL sur le port `3306` avec le schéma initial pré-chargé (tables et utilisateurs).
 
-    ```bash
-    mysql -u [votre_user] -p test < ressources/sql/script.sql
-    ```
+## 2. Installation et lancement du backend (Spring Boot)
 
-    *(Le chemin vers le script est relatif à la racine du projet)*
+1. Accédez au dossier `back` :
+   ```bash
+   cd back
+   ```
+2. Installez les dépendances et compilez le projet :
+   ```bash
+   mvn clean install
+   ```
+3. Démarrez le serveur :
+   ```bash
+   mvn spring-boot:run
+   ```
 
-## Backend (Spring Boot)
+Le backend sera accessible sur `http://localhost:8080`.
 
-### Installation
+## 3. Installation et lancement du frontend (Angular)
 
-Accédez au dossier `back` et installez les dépendances :
+1. Accédez au dossier `front` :
+   ```bash
+   cd front
+   ```
+2. Installez les dépendances :
+   ```bash
+   npm install
+   ```
+3. Démarrez l'application :
+   ```bash
+   npm start
+   ```
+
+Le frontend sera accessible sur `http://localhost:4200`.
+
+## 4. Tests et rapports de couverture (commandes rapides)
+
+### Backend (unitaires + intégration)
+
+```bash
+cd back
+mvn clean test
+```
+
+Rapport HTML : `back/target/site/jacoco/index.html`
+
+### Frontend (unitaires Jest)
+
+```bash
+cd front
+npm run test:coverage
+```
+
+Rapport HTML : `front/coverage/jest/lcov-report/index.html`  
+Résumé texte : affiché dans le terminal
+
+### End-to-end (Cypress)
+
+```bash
+cd front
+npm run e2e:run:coverage
+```
+
+Rapport HTML : `front/coverage/lcov-report/index.html`  
+Résumé texte : affiché dans le terminal  
+Vidéos/captures : `front/cypress/videos` et `front/cypress/screenshots`
+
+## 5. Lancer tous les tests sur une autre machine (pas a pas)
+
+### Prérequis locaux
+
+* **Java 11**
+* **Node.js 16**
+* **Angular CLI 14**
+* **Docker** (pour la base de données MySQL)
+* **Chrome** (requis pour les tests Cypress)
+
+### Installation du projet
+
+```bash
+git clone <URL_DU_REPO>
+cd Testez-une-application-full-stack
+```
+
+### Base de données
+
+```bash
+docker-compose up -d
+```
+
+### Backend
 
 ```bash
 cd back
 mvn clean install
 ```
 
-### Lancement
-
-Démarrez le serveur backend :
-
-```bash
-mvn spring-boot:run
-```
-
-Le serveur sera accessible à l'adresse `http://localhost:8080`.
-
-### Tests et Couverture
-
-Pour lancer les tests unitaires et d'intégration :
-
-```bash
-mvn clean test
-```
-
-Une fois les tests terminés, le rapport de couverture de code **JaCoCo** est généré dans :
-`back/target/site/jacoco/index.html`
-
-## Frontend (Angular)
-
-### Installation
-
-Accédez au dossier `front` et installez les dépendances :
+### Frontend
 
 ```bash
 cd front
 npm install
 ```
 
-### Lancement
-
-Démarrez l'application frontend :
+### Tests Backend
 
 ```bash
-npm start
+cd back
+mvn clean test
 ```
 
-L'application sera accessible à l'adresse `http://localhost:4200`.
+Rapport : `back/target/site/jacoco/index.html`
 
-### Tests Unitaires et Couverture (Jest)
-
-Pour lancer les tests unitaires (Jest) :
+### Tests Frontend (Jest)
 
 ```bash
-npm test
+cd front
+npm run test:coverage
 ```
 
-Pour générer le rapport de couverture des tests unitaires :
+Rapport : `front/coverage/jest/lcov-report/index.html`
+
+### Tests End-to-End (Cypress)
+
+Sur certaines machines Windows, Cypress a besoin de deux variables d'environnement
+pour verifier l'installation correctement.
+
+PowerShell :
+```powershell
+$env:ELECTRON_RUN_AS_NODE=''; $env:CYPRESS_VERIFY_TIMEOUT='120000'; npm run e2e:run:coverage
+```
+
+CMD :
+```cmd
+set ELECTRON_RUN_AS_NODE=
+set CYPRESS_VERIFY_TIMEOUT=120000
+npm run e2e:run:coverage
+```
+
+Rapport : `front/coverage/lcov-report/index.html`
+
+### Execution rapide (optionnel)
 
 ```bash
-npm test -- --coverage
+# Backend
+cd back
+mvn clean test
+
+# Front unitaires
+cd ../front
+npm run test:coverage
+
+# E2E
+npm run e2e:run:coverage
 ```
 
-Le rapport se trouvera dans le dossier `front/coverage`.
+## 6. Utilisation de l'application (vérification manuelle)
 
-### Tests End-to-End (Cypress) et Couverture
+Identifiants par défaut :
+* **Admin** : `yoga@studio.com` / `test!1234`
+* **Utilisateur** : (à créer via le formulaire d'inscription)
 
-Pour lancer les tests E2E avec Cypress :
+### Scénario Admin
+1. Connectez-vous en tant qu'Admin.
+2. Créez une session de Yoga.
+3. Modifiez ou supprimez la session.
+4. Déconnectez-vous.
 
-```bash
-npx cypress run
-```
-
-Pour inclure la couverture de code dans les tests E2E :
-
-1. Lancez le serveur instrumenté dans un terminal :
-
-    ```bash
-    npm run e2e
-    ```
-
-2. Le rapport de couverture E2E sera généré dans le dossier `front/coverage` ou `.nyc_output`.
+### Scénario Utilisateur
+1. Inscrivez-vous avec un nouvel email.
+2. Connectez-vous.
+3. Participez à une session disponible.
+4. Déconnectez-vous.

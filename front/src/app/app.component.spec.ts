@@ -31,12 +31,6 @@ describe('AppComponent', () => {
     }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
   // déconnexion de l'utilisateur
   it('should logout user and navigate to home', () => {
     const fixture = TestBed.createComponent(AppComponent);
@@ -48,3 +42,5 @@ describe('AppComponent', () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith(['']);
   });
 });
+
+

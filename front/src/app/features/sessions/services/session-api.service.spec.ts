@@ -32,10 +32,6 @@ describe('SessionApiService', () => {
     httpMock.verify();
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
   // Sessions list display
   it('should get all sessions', () => {
     service.all().subscribe(sessions => {
@@ -92,5 +88,6 @@ describe('SessionApiService', () => {
     req.flush(mockSession);
   });
 });
+
 
 

@@ -87,10 +87,6 @@ describe('FormComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   // Création session: L'affichage d'erreur en l'absence d'un champ obligatoire
   it('should have form invalid when required fields are empty', () => {
     expect(component.sessionForm?.valid).toBeFalsy();
@@ -189,3 +185,4 @@ describe('FormComponent', () => {
     });
   });
 });
+

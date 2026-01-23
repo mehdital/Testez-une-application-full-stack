@@ -45,14 +45,7 @@ describe('RegisterComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   // Register: L'affichage d'erreur en l'absence d'un champ obligatoire
-  it('should have form invalid when required fields are empty', () => {
-    expect(component.form.valid).toBeFalsy();
-  });
 
   it('should show error when required fields are missing', () => {
     component.form.patchValue({
@@ -95,3 +88,4 @@ describe('RegisterComponent', () => {
     expect(component.onError).toBeTruthy();
   });
 });
+

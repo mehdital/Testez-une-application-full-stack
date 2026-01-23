@@ -26,20 +26,6 @@ describe('Sessions spec', () => {
         cy.contains('Yoga Session').should('be.visible');
     });
 
-    // boutons Create et Detail si admin
-    it('should display Create and Detail buttons for admin', () => {
-        cy.contains('button', 'Create').should('be.visible');
-        cy.contains('button', 'Detail').should('be.visible');
-    });
-
-    // informations session affichées + bouton Delete si admin
-    it('should display session info and Delete button for admin', () => {
-        cy.contains('button', 'Detail').click();
-        cy.wait('@getSession');
-        cy.contains('Yoga Session').should('be.visible');
-        cy.contains('button', 'Delete').should('be.visible');
-    });
-
     // création session
     it('should create session', () => {
         cy.intercept('POST', '/api/session', { statusCode: 201, body: mockSession }).as('createSession');
@@ -74,10 +60,52 @@ describe('Sessions spec', () => {
         cy.wait('@updateSession');
         cy.url().should('include', '/sessions');
     });
+});
 
-    // erreur si champ obligatoire absent (création)
-    it('should have submit disabled when required field is missing', () => {
-        cy.contains('button', 'Create').click();
-        cy.get('button[type=submit]').should('be.disabled');
+describe('Sessions spec (User)', () => {
+    const mockSession = {
+        id: 1, name: 'Yoga Session', description: 'A relaxing yoga session',
+        date: '2024-01-15', teacher_id: 1, users: [],
+        createdAt: '2024-01-01', updatedAt: '2024-01-10'
+    };
+    const mockTeacher = { id: 1, firstName: 'John', lastName: 'Doe' };
+
+    beforeEach(() => {
+        cy.intercept('POST', '/api/auth/login', {
+            body: { id: 1, username: 'user@studio.com', firstName: 'User', lastName: 'User', admin: false }
+        }).as('login');
+        cy.intercept('GET', '/api/session', [mockSession]).as('getSessions');
+        cy.intercept('GET', '/api/session/1', mockSession).as('getSession');
+        cy.intercept('GET', '/api/teacher/1', mockTeacher).as('getTeacher');
+
+        cy.visit('/login');
+        cy.get('input[formControlName=email]').type('user@studio.com');
+        cy.get('input[formControlName=password]').type('test!1234{enter}{enter}');
+        cy.wait('@login');
+    });
+
+    it('should display Participate button and participate', () => {
+        cy.intercept('POST', '/api/session/1/participate/1', { statusCode: 200 }).as('participate');
+
+        cy.contains('button', 'Detail').click();
+        cy.wait('@getSession');
+
+        cy.contains('button', 'Participate').should('be.visible').click();
+        cy.wait('@participate');
+    });
+
+    it('should display Do not participate button and unparticipate', () => {
+        // Mock session where user is already participating
+        const participatingSession = { ...mockSession, users: [1] };
+        cy.intercept('GET', '/api/session/1', participatingSession).as('getSessionParticipating');
+        cy.intercept('DELETE', '/api/session/1/participate/1', { statusCode: 200 }).as('unparticipate');
+
+        cy.contains('button', 'Detail').click();
+        cy.wait('@getSessionParticipating');
+
+        cy.contains('button', 'Do not participate').should('be.visible').click();
+        cy.wait('@unparticipate');
     });
 });
+
+

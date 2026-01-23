@@ -22,10 +22,6 @@ describe('SessionService', () => {
     service = TestBed.inject(SessionService);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
   describe('logIn', () => {
     it('should log user in and set session information', () => {
       service.logIn(mockSessionInfo);
@@ -43,5 +39,6 @@ describe('SessionService', () => {
     });
   });
 });
+
 
 

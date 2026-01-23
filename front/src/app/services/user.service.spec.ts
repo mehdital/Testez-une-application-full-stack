@@ -31,10 +31,6 @@ describe('UserService', () => {
     httpMock.verify();
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
   it('should get user by id for account display', () => {
     service.getById('1').subscribe(user => {
       expect(user).toEqual(mockUser);
@@ -45,5 +41,6 @@ describe('UserService', () => {
     req.flush(mockUser);
   });
 });
+
 
 

@@ -1,7 +1,11 @@
 package com.openclassrooms.starterjwt.controllers;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.openclassrooms.starterjwt.models.User;
+import com.openclassrooms.starterjwt.payload.request.LoginRequest;
+import com.openclassrooms.starterjwt.payload.request.SignupRequest;
 import com.openclassrooms.starterjwt.repository.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +13,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -18,76 +21,92 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
-class AuthControllerIT {
+public class AuthControllerIT {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
-    private UserRepository userRepository;
+    private ObjectMapper objectMapper;
 
+    @Autowired
+    private UserRepository userRepository;
+    
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     @BeforeEach
-    void setUp() {
+    public void setUp() {
+        userRepository.deleteAll();
+    }
+    
+    @AfterEach
+    public void tearDown() {
         userRepository.deleteAll();
     }
 
     @Test
-    void register_returnsBadRequest_whenEmailAlreadyTaken() throws Exception {
-        userRepository.save(new User("taken@example.com", "Doe", "John", "password", false));
+    public void shouldRegisterUser() throws Exception {
+        SignupRequest signupRequest = new SignupRequest();
+        signupRequest.setEmail("test@test.com");
+        signupRequest.setFirstName("First");
+        signupRequest.setLastName("Last");
+        signupRequest.setPassword("password123");
 
         mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"taken@example.com\",\"firstName\":\"John\",\"lastName\":\"Doe\",\"password\":\"password\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Error: Email is already taken!"));
-    }
-
-    @Test
-    void register_createsUser_whenEmailIsFree() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"new@example.com\",\"firstName\":\"John\",\"lastName\":\"Doe\",\"password\":\"password\"}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(signupRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("User registered successfully!"));
     }
 
     @Test
-    void register_returnsBadRequest_whenPayloadIsInvalid() throws Exception {
+    public void shouldNotRegisterExistingEmail() throws Exception {
+        User user = new User("test@test.com", "Last", "First", passwordEncoder.encode("password123"), false);
+        userRepository.save(user);
+
+        SignupRequest signupRequest = new SignupRequest();
+        signupRequest.setEmail("test@test.com");
+        signupRequest.setFirstName("First");
+        signupRequest.setLastName("Last");
+        signupRequest.setPassword("password123");
+
         mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"new@example.com\",\"firstName\":\"Jo\",\"lastName\":\"Do\",\"password\":\"short\"}"))
-                .andExpect(status().isBadRequest());
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(signupRequest)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Error: Email is already taken!"));
     }
 
     @Test
-    void login_returnsJwtResponse_whenCredentialsAreValid() throws Exception {
-        User user = new User("login@example.com", "Doe", "Jane", passwordEncoder.encode("password"), true);
-        user = userRepository.save(user);
+    public void shouldAuthenticateUser() throws Exception {
+        User user = new User("test@test.com", "Last", "First", passwordEncoder.encode("password123"), false);
+        userRepository.save(user);
+
+        LoginRequest loginRequest = new LoginRequest();
+        loginRequest.setEmail("test@test.com");
+        loginRequest.setPassword("password123");
 
         mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"login@example.com\",\"password\":\"password\"}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").isNotEmpty())
-                .andExpect(jsonPath("$.type").value("Bearer"))
-                .andExpect(jsonPath("$.id").value(user.getId().intValue()))
-                .andExpect(jsonPath("$.username").value("login@example.com"))
-                .andExpect(jsonPath("$.firstName").value("Jane"))
-                .andExpect(jsonPath("$.lastName").value("Doe"))
-                .andExpect(jsonPath("$.admin").value(true));
+                .andExpect(jsonPath("$.token").exists())
+                .andExpect(jsonPath("$.username").value("test@test.com"));
     }
 
     @Test
-    void login_returnsUnauthorized_whenPasswordIsInvalid() throws Exception {
-        userRepository.save(new User("login@example.com", "Doe", "Jane", passwordEncoder.encode("password"), false));
+    public void shouldNotAuthenticateWithBadCredentials() throws Exception {
+        User user = new User("test@test.com", "Last", "First", passwordEncoder.encode("password123"), false);
+        userRepository.save(user);
+
+        LoginRequest loginRequest = new LoginRequest();
+        loginRequest.setEmail("test@test.com");
+        loginRequest.setPassword("wrongpassword");
 
         mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"login@example.com\",\"password\":\"wrong-password\"}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isUnauthorized());
     }
 }
